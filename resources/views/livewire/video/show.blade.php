@@ -11,11 +11,23 @@
     @endif
 
     {{-- Rozszerzone metatagi odtwarzacza wideo dla Discorda i Twittera --}}
-    <meta property="og:video:url" content="{{ route('videos.embed', $video) }}">
-    <meta property="og:video:secure_url" content="{{ route('videos.embed', $video) }}">
-    <meta property="og:video:type" content="text/html">
-    <meta property="og:video:width" content="1280">
-    <meta property="og:video:height" content="720">
+    @if ($video->isPlayable() && $video->visibility === \App\Enums\VideoVisibility::PUBLIC)
+        <meta property="og:video" content="{{ $video->directMp4Url() }}">
+        <meta property="og:video:url" content="{{ $video->directMp4Url() }}">
+        <meta property="og:video:secure_url" content="{{ $video->directMp4Url() }}">
+        <meta property="og:video:type" content="video/mp4">
+        <meta property="og:video:width" content="1280">
+        <meta property="og:video:height" content="720">
+
+        <meta name="twitter:player:stream" content="{{ $video->directMp4Url() }}">
+        <meta name="twitter:player:stream:content_type" content="video/mp4">
+    @else
+        <meta property="og:video:url" content="{{ route('videos.embed', $video) }}">
+        <meta property="og:video:secure_url" content="{{ route('videos.embed', $video) }}">
+        <meta property="og:video:type" content="text/html">
+        <meta property="og:video:width" content="1280">
+        <meta property="og:video:height" content="720">
+    @endif
 
     {{-- Twitter Cards (Discord również z nich korzysta) --}}
     <meta name="twitter:card" content="player">

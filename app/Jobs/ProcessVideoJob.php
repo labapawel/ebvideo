@@ -84,8 +84,11 @@ class ProcessVideoJob implements ShouldQueue
                 $thumbnailPath = $relativeThumbPath;
             }
 
-            // 3. Transkodowanie HLS
+            // 3. Transkodowanie HLS oraz wygenerowanie zgodnego pliku MP4 (m.in. dla Discorda)
             $masterPath = $ffmpegService->transcodeToHls($localSourcePath, $mediaDir, $probe);
+
+            $relativeMp4Path = $mediaDir.'/video.mp4';
+            $ffmpegService->generateDirectMp4($localSourcePath, $relativeMp4Path, $probe);
 
             // 4. Przetworzenie napisów (jeśli przekazano)
             foreach ($this->pendingSubtitles as $sub) {
@@ -126,6 +129,7 @@ class ProcessVideoJob implements ShouldQueue
             // 5. Aktualizacja statusu filmu na ukończony
             $video->update([
                 'hls_path' => $masterPath,
+                'mp4_path' => $relativeMp4Path,
                 'thumbnail_path' => $thumbnailPath,
                 'duration_seconds' => $durationSeconds,
                 'processing_status' => VideoProcessingStatus::COMPLETED,

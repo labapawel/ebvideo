@@ -52,6 +52,8 @@ Route::livewire('/embed/{video}', 'video.embed')
 
 Route::get('/stream/{video}/master.m3u8', [VideoStreamController::class, 'playlist'])
     ->name('videos.stream.playlist');
+Route::get('/stream/{video}/video.mp4', [VideoStreamController::class, 'direct'])
+    ->name('videos.stream.direct');
 Route::get('/stream/{video}/{variant}/{file}', [VideoStreamController::class, 'streamFile'])
     ->name('videos.stream.file');
 Route::get('/media/{video}/thumbnail', [VideoStreamController::class, 'thumbnail'])

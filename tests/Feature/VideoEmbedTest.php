@@ -114,4 +114,45 @@ class VideoEmbedTest extends TestCase
         $response->assertSee('Osadź (iFrame)');
         $response->assertSee('Link bezpośredni');
     }
+
+    public function test_show_view_renders_direct_mp4_meta_tags_for_discord_when_public(): void
+    {
+        $video = Video::factory()->create([
+            'user_id' => $this->author->id,
+            'category_id' => $this->category->id,
+            'visibility' => VideoVisibility::PUBLIC,
+            'processing_status' => VideoProcessingStatus::COMPLETED,
+            'hls_path' => 'videos/sample/master.m3u8',
+            'mp4_path' => 'videos/sample/video.mp4',
+        ]);
+
+        $response = $this->get(route('videos.show', $video));
+        $response->assertStatus(200);
+        $response->assertSee('property="og:video"', false);
+        $response->assertSee('content="video/mp4"', false);
+        $response->assertSee(route('videos.stream.direct', $video), false);
+        $response->assertSee('name="twitter:player:stream"', false);
+    }
+
+    public function test_direct_stream_endpoint_serves_mp4(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake(config('media.disk', 'local'));
+
+        $video = Video::factory()->create([
+            'user_id' => $this->author->id,
+            'category_id' => $this->category->id,
+            'visibility' => VideoVisibility::PUBLIC,
+            'processing_status' => VideoProcessingStatus::COMPLETED,
+            'mp4_path' => 'videos/sample/video.mp4',
+        ]);
+
+        \Illuminate\Support\Facades\Storage::disk(config('media.disk', 'local'))
+            ->put('videos/sample/video.mp4', 'fake-mp4-content');
+
+        $response = $this->get(route('videos.stream.direct', $video));
+
+        $response->assertStatus(200);
+        $response->assertHeader('Content-Type', 'video/mp4');
+        $response->assertHeader('Accept-Ranges', 'bytes');
+    }
 }

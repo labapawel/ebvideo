@@ -120,6 +120,60 @@ class FfmpegService
     }
 
     /**
+     * Generuje zoptymalizowany plik MP4 z flagą faststart (m.in. dla Discorda i odtwarzaczy natywnych).
+     *
+     * Skaluje wideo do maksymalnie 720p w zależności od źródła, aby zachować lekki rozmiar i natychmiastowe buforowanie.
+     *
+     * @param  string  $localPath  Lokalna ścieżka pliku źródłowego.
+     * @param  string  $relativePath  Względna ścieżka na dysku mediów (np. videos/{uuid}/video.mp4).
+     * @param  array{duration:float, width:int, height:int, has_audio:bool}  $probe
+     */
+    public function generateDirectMp4(string $localPath, string $relativePath, array $probe): void
+    {
+        $tempFile = $this->tempPath('direct_', '.mp4');
+        $preset = config('media.hls.preset', 'veryfast');
+        $targetHeight = $probe['height'] > 0 ? min($probe['height'], 720) : 720;
+        $hasAudio = $probe['has_audio'];
+
+        try {
+            $args = [
+                $this->ffmpeg,
+                '-y',
+                '-i', $localPath,
+                '-vf', 'scale=-2:'.$targetHeight,
+                '-preset', $preset,
+                '-crf', '23',
+                '-movflags', '+faststart',
+                '-c:v', 'libx264',
+                '-pix_fmt', 'yuv420p',
+            ];
+
+            if ($hasAudio) {
+                $args[] = '-c:a';
+                $args[] = 'aac';
+                $args[] = '-b:a';
+                $args[] = '128k';
+                $args[] = '-ac';
+                $args[] = '2';
+            } else {
+                $args[] = '-an';
+            }
+
+            $args[] = $tempFile;
+
+            $result = Process::timeout($this->transcodeTimeout)->run($args);
+
+            if (! $result->successful() || ! file_exists($tempFile)) {
+                throw new \RuntimeException('Generowanie pliku MP4 nie powiodło się: '.$result->errorOutput());
+            }
+
+            $this->disk()->put($relativePath, file_get_contents($tempFile));
+        } finally {
+            $this->cleanup($tempFile);
+        }
+    }
+
+    /**
      * Transkoduje plik zrodlowy do HLS (master.m3u8 + warianty z podkatalogami).
      *
      * Pomija warianty wyzsze niz wysokosc zrodla (bez upscalingu). Jesli zrodlo

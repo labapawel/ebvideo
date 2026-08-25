@@ -37,6 +37,33 @@ class VideoStreamController extends Controller
     }
 
     /**
+     * Bezpośredni plik MP4 (dla Discord Embed, OpenGraph oraz urządzeń natywnych).
+     *
+     * Obsługuje strumieniowanie z nagłówkami Accept-Ranges i Range (HTTP 206 / 200).
+     */
+    public function direct(Request $request, Video $video): Response|StreamedResponse
+    {
+        $this->authorizeStream($video);
+
+        $mp4Path = $video->mp4_path;
+
+        // Jeśli dedykowany plik MP4 nie został jeszcze wygenerowany, sprawdź czy plik źródłowy to MP4
+        if ($mp4Path === null || ! $this->disk()->exists($mp4Path)) {
+            if ($video->source_path && str_ends_with(strtolower($video->source_path), '.mp4') && $this->disk()->exists($video->source_path)) {
+                $mp4Path = $video->source_path;
+            }
+        }
+
+        abort_if($mp4Path === null || ! $this->disk()->exists($mp4Path), 404);
+
+        return $this->disk()->response($mp4Path, null, [
+            'Content-Type' => 'video/mp4',
+            'Cache-Control' => 'public, max-age=3600',
+            'Accept-Ranges' => 'bytes',
+        ]);
+    }
+
+    /**
      * Obsługa plików wariantu: playlisty wariantu ({variant}.m3u8) oraz segmentów (.ts, .m4s, .mp4).
      */
     public function streamFile(Request $request, Video $video, string $variant, string $file): Response|StreamedResponse

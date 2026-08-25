@@ -27,6 +27,7 @@ class Video extends Model
         'description',
         'source_path',
         'hls_path',
+        'mp4_path',
         'thumbnail_path',
         'duration_seconds',
         'visibility',
@@ -145,6 +146,14 @@ class Video extends Model
     public function streamUrl(): string
     {
         return route('videos.stream.playlist', ['video' => $this->uuid]);
+    }
+
+    /**
+     * Bezpośredni adres do pliku MP4 (m.in. dla Discorda, OpenGraph i odtwarzaczy natywnych).
+     */
+    public function directMp4Url(): string
+    {
+        return route('videos.stream.direct', ['video' => $this->uuid]);
     }
 
     public function thumbnailUrl(): ?string
