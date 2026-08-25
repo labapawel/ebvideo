@@ -1,0 +1,369 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design system „AgentQL — Aurora glow over a midnight terminal".
+ * Tokeny CSS dla miejsc, poza zasiegiem klas Tailwinda (Plyr, paginacja, scrollbar).
+ * Zrodlo: style.md.
+ */
+:root {
+    /* Powierzchnie – elewacja rosnie w dol */
+    --color-void: #0b0c0e;
+    --color-abyss: #0e111b;
+    --color-deep-sea: #0d172b;
+    --color-cobalt: #12244f;
+    --color-ink: #050606;
+
+    /* Typografia */
+    --color-quartz: #ffffff;
+    --color-ash: #abaebb;
+    --color-mist: #c7c9d1;
+    --color-slate: #3c3f44;
+
+    /* Obrysy */
+    --color-obsidian-edge: #172540;
+    --color-inkline: #151e32;
+    --color-sapphire: #24375a;
+
+    /* Akcent */
+    --color-frosted-lilac: #85a6e9;
+    --color-signal-blue: #2862d7;
+    --color-pulse-violet: #305fbd;
+
+    /*
+     * Plyr: akcentem odtwarzacza jest frosted-lilac, nie signal-blue —
+     * pasek postepu i uchwyt musza byc czytelne na czarnym letterboxie,
+     * a #2862d7 na #000 daje zaledwie 2.4:1.
+     */
+    --plyr-color-main: var(--color-frosted-lilac);
+    --plyr-video-background: var(--color-ink);
+    --plyr-menu-background: var(--color-deep-sea);
+    --plyr-menu-color: var(--color-quartz);
+}
+
+/* Alpine: element z x-cloak jest niewidoczny do czasu inicjalizacji. */
+[x-cloak] {
+    display: none !important;
+}
+
+/*
+ * Sidebar: stan trzyma atrybut data-sidebar na <html>.
+ *
+ * Alpine doladowuje sie przez Livewire na koncu <body>, wiec gdyby o wygladzie
+ * decydowal wylacznie :class, panel mignalby otwarty przed zwinieciem. Dlatego
+ * inline'owy skrypt w <head> ustawia data-sidebar przed pierwszym malowaniem,
+ * a Alpine tylko utrzymuje ten atrybut w zgodzie ze stanem. Jedno zrodlo prawdy,
+ * wiec nie ma tez walki o specyficznosc miedzy tymi regulami a klasami Tailwinda.
+ */
+#sidebar-nav {
+    scrollbar-width: none !important; /* Firefox */
+    -ms-overflow-style: none !important; /* IE i Edge */
+}
+
+#sidebar-nav::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+@media (min-width: 1024px) {
+    html[data-sidebar='closed'] #sidebar-nav {
+        width: 0;
+        overflow: hidden;
+        border-right-width: 0;
+    }
+}
+
+/* Przejscia wlaczamy dopiero po starcie Alpine, zeby panel nie „wjezdzal" po kazdym odswiezeniu. */
+#sidebar-nav:not([data-ready]) {
+    transition: none !important;
+}
+
+@layer base {
+    /* Plotno: chlodna granatowa czern. Poswiaty aurory naklada <body> w layoucie. */
+    html {
+        background-color: var(--color-abyss);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+        letter-spacing: -0.32px;
+    }
+
+    /*
+     * Register display: Figtree w wadze 500 z ciasnym trackingiem.
+     * Inter nie obsluguje naglowkow >= 28px (Don'ts w style.md).
+     */
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: theme('fontFamily.display');
+        font-weight: 500;
+        letter-spacing: -0.02em;
+    }
+
+    ::selection {
+        background-color: rgba(98, 95, 255, 0.35);
+        color: var(--color-quartz);
+    }
+
+    /* Scrollbar dopasowany do ciemnej sali projekcyjnej. */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-obsidian-edge) transparent;
+    }
+
+    *::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    *::-webkit-scrollbar-thumb {
+        background-color: var(--color-obsidian-edge);
+        border-radius: 9999px;
+        border: 3px solid transparent;
+        background-clip: content-box;
+    }
+
+    *::-webkit-scrollbar-thumb:hover {
+        background-color: var(--color-sapphire);
+    }
+
+    /* Fokus zawsze w akcencie – nigdy domyślny niebieski przeglądarki. */
+    :focus-visible {
+        outline: 2px solid var(--color-frosted-lilac);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    /*
+     * Eyebrow – „stempel" nad naglowkiem sekcji. Wylacznie identyfikatory sekcji.
+     * W AgentQL jest achromatyczny (ash), nie akcentowy — kolor rezerwujemy dla akcji.
+     */
+    .eyebrow {
+        @apply text-caption font-medium uppercase leading-none tracking-[0.02em] text-ash;
+    }
+
+    /* Pigulka – wszystkie elementy interakcyjne maja promien 9999px. */
+    .pill {
+        @apply inline-flex items-center justify-center gap-2 rounded-pill px-5 py-2.5
+               text-body-sm font-medium transition duration-200
+               active:translate-y-px;
+    }
+
+    /* Akcja podstawowa: biel na ciemnym plotnie — nigdy nasycony blekit. */
+    .pill-solid {
+        @apply pill bg-quartz text-ink hover:bg-mist;
+    }
+
+    /* Akcja drugorzedna: obrys, plasko przy plotnie (bez cienia). */
+    .pill-ghost {
+        @apply pill border border-steel text-quartz hover:border-quartz hover:bg-quartz/5;
+    }
+
+    .pill-quiet {
+        @apply pill border border-obsidian-edge text-ash hover:border-sapphire hover:text-quartz;
+    }
+
+    /* Jedyny chromatyczny CTA w systemie – uzywac raz na widok. */
+    .pill-accent {
+        @apply pill bg-accent-gradient text-quartz hover:opacity-90;
+    }
+
+    /* Karta: obrys definiuje ksztalt, cien tylko przy realnej elewacji. */
+    .surface-card {
+        @apply rounded-card border border-obsidian-edge bg-deep-sea;
+    }
+
+    /* Wariant wyrozniony – fioletowy lift lamiacy monochromatyczny rytm. */
+    .surface-card-highlight {
+        @apply rounded-card border border-cobalt-edge bg-cobalt;
+    }
+
+    /* Pola formularzy – wspolny wyglad dla input/select/textarea. */
+    .field {
+        @apply w-full rounded-nav border border-obsidian-edge bg-void px-4 py-2.5 text-body-sm text-quartz
+               placeholder-ash/60 transition focus:border-frosted-lilac focus:outline-none focus:ring-1 focus:ring-frosted-lilac;
+    }
+
+    /*
+     * Scena odtwarzacza i panelu notatek/opisów.
+     * Układ dwukolumnowy aktywuje się wyłącznie, gdy html[data-notes='on']
+     * i notatki są dostępne (data-notes-available="1").
+     */
+    .mytube-stage {
+        @apply relative mx-auto w-full transition-all duration-300;
+    }
+
+    .mytube-stage__video {
+        @apply relative w-full overflow-hidden rounded-card border border-obsidian-edge shadow-card bg-ink;
+    }
+
+    .mytube-stage__notes {
+        @apply hidden;
+    }
+
+    html[data-notes='on'] .mytube-stage[data-notes-available='1'] {
+        @apply grid grid-cols-1 gap-6 items-start;
+    }
+
+    @media (min-width: 1024px) {
+        html[data-notes='on'] .mytube-stage[data-notes-available='1'] {
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        }
+    }
+
+    html[data-notes='on'] .mytube-stage[data-notes-available='1'] .mytube-stage__notes {
+        @apply flex flex-col surface-card p-6 overflow-y-auto max-h-[calc(100vh-9rem)] shadow-card;
+    }
+
+    /* Fullscreen: rozszerzenie sceny na cały ekran */
+    .mytube-stage:fullscreen,
+    .mytube-stage:-webkit-full-screen {
+        @apply w-full h-full max-w-none max-h-none rounded-none border-none p-4 sm:p-6 bg-ink flex flex-col justify-center;
+    }
+
+    html[data-notes='on'] .mytube-stage[data-notes-available='1']:fullscreen,
+    html[data-notes='on'] .mytube-stage[data-notes-available='1']:-webkit-full-screen {
+        @apply grid h-full w-full max-w-none max-h-none rounded-none border-none p-4 sm:p-6 bg-ink items-center;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+
+    .mytube-stage:fullscreen .mytube-stage__video,
+    .mytube-stage:-webkit-full-screen .mytube-stage__video {
+        @apply max-h-full h-full flex items-center justify-center border-none shadow-none;
+    }
+
+    .mytube-stage:fullscreen .mytube-stage__notes,
+    .mytube-stage:-webkit-full-screen .mytube-stage__notes {
+        @apply max-h-[calc(100vh-3rem)];
+    }
+
+    /*
+     * Formatowanie Markdown w notatkach (.note-body)
+     */
+    .note-card[hidden] {
+        display: none !important;
+    }
+
+    .note-body {
+        @apply text-body-sm text-ash leading-relaxed;
+    }
+
+    .note-body h1, .note-body h2, .note-body h3, .note-body h4 {
+        @apply text-quartz font-medium mt-4 mb-2 first:mt-0;
+    }
+
+    .note-body h1 { @apply text-heading-sm; }
+    .note-body h2 { @apply text-subheading; }
+    .note-body h3 { @apply text-body font-medium; }
+    .note-body h4 { @apply text-body-sm font-medium text-mist; }
+
+    .note-body p {
+        @apply mb-3 last:mb-0;
+    }
+
+    .note-body ul {
+        @apply list-disc list-inside mb-3 space-y-1 text-ash;
+    }
+
+    .note-body ol {
+        @apply list-decimal list-inside mb-3 space-y-1 text-ash;
+    }
+
+    .note-body blockquote {
+        @apply border-l-2 border-frosted-lilac/60 pl-3 my-3 italic text-slate;
+    }
+
+    .note-body table {
+        @apply w-full border-collapse my-3 text-caption;
+    }
+
+    .note-body th, .note-body td {
+        @apply border border-obsidian-edge p-2 text-left;
+    }
+
+    .note-body th {
+        @apply bg-void text-quartz font-medium;
+    }
+
+    .note-body a {
+        @apply text-frosted-lilac hover:underline;
+    }
+
+    .note-body code:not(pre code) {
+        @apply rounded-sm bg-void px-1.5 py-0.5 font-mono text-[13px] text-frosted-lilac border border-inkline;
+    }
+
+    .note-body pre {
+        @apply relative my-3 overflow-x-auto rounded-card border border-inkline bg-deep-sea p-3 pt-8 font-mono text-[13px] leading-normal text-mist;
+    }
+
+    .note-code__lang {
+        @apply absolute top-2 left-3 font-mono text-[10px] uppercase tracking-wider text-slate select-none pointer-events-none;
+    }
+
+    .note-code__copy {
+        @apply absolute top-1.5 right-2 rounded px-2 py-0.5 text-[11px] font-sans text-slate border border-obsidian-edge bg-void/80 hover:border-frosted-lilac hover:text-quartz transition cursor-pointer;
+    }
+
+}
+
+/* Paginacja Laravela renderuje się poza naszymi klasami – wyrównujemy ją do palety. */
+.pagination-dark svg {
+    @apply h-4 w-4;
+}
+
+/*
+ * highlight.js – paleta skladni AgentQL.
+ *
+ * Swiadomie POZA @layer components: klasy .hljs-* trafiaja do DOM dopiero w runtime
+ * (highlight.js), wiec skaner Tailwinda ich nie widzi i w warstwie components
+ * zostalyby wyczyszczone przy build. Stad czysty CSS zamiast @apply.
+ */
+.hljs {
+    color: var(--color-mist);
+    background: transparent;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-name,
+.hljs-tag {
+    color: #ff7dda;
+}
+
+.hljs-string,
+.hljs-title,
+.hljs-section,
+.hljs-attribute,
+.hljs-literal,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type {
+    color: #28b6ff;
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-deletion,
+.hljs-meta {
+    color: #8798c1;
+    font-style: italic;
+}
+
+.hljs-number,
+.hljs-regexp,
+.hljs-link {
+    color: var(--color-frosted-lilac);
+}
+
+.hljs-symbol,
+.hljs-bullet,
+.hljs-variable {
+    color: var(--color-ash);
+}

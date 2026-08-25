@@ -1,0 +1,325 @@
+<?php
+
+return [
+    /*
+    |--------------------------------------------------------------------------
+    | Domyślny język i lista obsługiwanych języków krajów Europy
+    |--------------------------------------------------------------------------
+    |
+    | Klucze to kody ISO 639-1 (lub regionalne), a wartości to tablice z:
+    | - name: polska/ogólna nazwa języka
+    | - native: rodzima nazwa języka
+    | - country: państwo / region
+    | - flag: emoji flagi lub kod ISO
+    | - dir: kierunek tekstu (ltr/rtl)
+    |
+    */
+
+    'default' => 'pl',
+
+    'fallback' => 'pl',
+
+    'supported' => [
+        'pl' => [
+            'name' => 'Polski',
+            'native' => 'Polski',
+            'country' => 'Polska',
+            'flag' => '🇵🇱',
+            'dir' => 'ltr',
+        ],
+        'en' => [
+            'name' => 'Angielski',
+            'native' => 'English',
+            'country' => 'Wielka Brytania / Europa',
+            'flag' => '🇬🇧',
+            'dir' => 'ltr',
+        ],
+        'de' => [
+            'name' => 'Niemiecki',
+            'native' => 'Deutsch',
+            'country' => 'Niemcy / Austria / Szwajcaria',
+            'flag' => '🇩🇪',
+            'dir' => 'ltr',
+        ],
+        'fr' => [
+            'name' => 'Francuski',
+            'native' => 'Français',
+            'country' => 'Francja / Belgia / Szwajcaria',
+            'flag' => '🇫🇷',
+            'dir' => 'ltr',
+        ],
+        'es' => [
+            'name' => 'Hiszpański',
+            'native' => 'Español',
+            'country' => 'Hiszpania',
+            'flag' => '🇪🇸',
+            'dir' => 'ltr',
+        ],
+        'it' => [
+            'name' => 'Włoski',
+            'native' => 'Italiano',
+            'country' => 'Włochy',
+            'flag' => '🇮🇹',
+            'dir' => 'ltr',
+        ],
+        'pt' => [
+            'name' => 'Portugalski',
+            'native' => 'Português',
+            'country' => 'Portugalia',
+            'flag' => '🇵🇹',
+            'dir' => 'ltr',
+        ],
+        'nl' => [
+            'name' => 'Holenderski',
+            'native' => 'Nederlands',
+            'country' => 'Holandia / Belgia',
+            'flag' => '🇳🇱',
+            'dir' => 'ltr',
+        ],
+        'uk' => [
+            'name' => 'Ukraiński',
+            'native' => 'Українська',
+            'country' => 'Ukraina',
+            'flag' => '🇺🇦',
+            'dir' => 'ltr',
+        ],
+        'cs' => [
+            'name' => 'Czeski',
+            'native' => 'Čeština',
+            'country' => 'Czechy',
+            'flag' => '🇨🇿',
+            'dir' => 'ltr',
+        ],
+        'sk' => [
+            'name' => 'Słowacki',
+            'native' => 'Slovenčina',
+            'country' => 'Słowacja',
+            'flag' => '🇸🇰',
+            'dir' => 'ltr',
+        ],
+        'sv' => [
+            'name' => 'Szwedzki',
+            'native' => 'Svenska',
+            'country' => 'Szwecja',
+            'flag' => '🇸🇪',
+            'dir' => 'ltr',
+        ],
+        'no' => [
+            'name' => 'Norweski',
+            'native' => 'Norsk',
+            'country' => 'Norwegia',
+            'flag' => '🇳🇴',
+            'dir' => 'ltr',
+        ],
+        'da' => [
+            'name' => 'Duński',
+            'native' => 'Dansk',
+            'country' => 'Dania',
+            'flag' => '🇩🇰',
+            'dir' => 'ltr',
+        ],
+        'fi' => [
+            'name' => 'Fiński',
+            'native' => 'Suomi',
+            'country' => 'Finlandia',
+            'flag' => '🇫🇮',
+            'dir' => 'ltr',
+        ],
+        'el' => [
+            'name' => 'Grecki',
+            'native' => 'Ελληνικά',
+            'country' => 'Grecja / Cypr',
+            'flag' => '🇬🇷',
+            'dir' => 'ltr',
+        ],
+        'ro' => [
+            'name' => 'Rumuński',
+            'native' => 'Română',
+            'country' => 'Rumunia / Mołdawia',
+            'flag' => '🇷🇴',
+            'dir' => 'ltr',
+        ],
+        'hu' => [
+            'name' => 'Węgierski',
+            'native' => 'Magyar',
+            'country' => 'Węgry',
+            'flag' => '🇭🇺',
+            'dir' => 'ltr',
+        ],
+        'bg' => [
+            'name' => 'Bułgarski',
+            'native' => 'Български',
+            'country' => 'Bułgaria',
+            'flag' => '🇧🇬',
+            'dir' => 'ltr',
+        ],
+        'hr' => [
+            'name' => 'Chorwacki',
+            'native' => 'Hrvatski',
+            'country' => 'Chorwacja',
+            'flag' => '🇭🇷',
+            'dir' => 'ltr',
+        ],
+        'sr' => [
+            'name' => 'Serbski',
+            'native' => 'Српски',
+            'country' => 'Serbia',
+            'flag' => '🇷🇸',
+            'dir' => 'ltr',
+        ],
+        'sl' => [
+            'name' => 'Słoweński',
+            'native' => 'Slovenščina',
+            'country' => 'Słowenia',
+            'flag' => '🇸🇮',
+            'dir' => 'ltr',
+        ],
+        'lt' => [
+            'name' => 'Litewski',
+            'native' => 'Lietuvių',
+            'country' => 'Litwa',
+            'flag' => '🇱🇹',
+            'dir' => 'ltr',
+        ],
+        'lv' => [
+            'name' => 'Łotewski',
+            'native' => 'Latviešu',
+            'country' => 'Łotwa',
+            'flag' => '🇱🇻',
+            'dir' => 'ltr',
+        ],
+        'et' => [
+            'name' => 'Estoński',
+            'native' => 'Eesti',
+            'country' => 'Estonia',
+            'flag' => '🇪🇪',
+            'dir' => 'ltr',
+        ],
+        'ga' => [
+            'name' => 'Irlandzki',
+            'native' => 'Gaeilge',
+            'country' => 'Irlandia',
+            'flag' => '🇮🇪',
+            'dir' => 'ltr',
+        ],
+        'is' => [
+            'name' => 'Islandzki',
+            'native' => 'Íslenska',
+            'country' => 'Islandia',
+            'flag' => '🇮🇸',
+            'dir' => 'ltr',
+        ],
+        'sq' => [
+            'name' => 'Albański',
+            'native' => 'Shqip',
+            'country' => 'Albania / Kosowo',
+            'flag' => '🇦🇱',
+            'dir' => 'ltr',
+        ],
+        'mk' => [
+            'name' => 'Macedoński',
+            'native' => 'Македонски',
+            'country' => 'Macedonia Północna',
+            'flag' => '🇲🇰',
+            'dir' => 'ltr',
+        ],
+        'bs' => [
+            'name' => 'Bośniacki',
+            'native' => 'Bosanski',
+            'country' => 'Bośnia i Hercegowina',
+            'flag' => '🇧🇦',
+            'dir' => 'ltr',
+        ],
+        'me' => [
+            'name' => 'Czarnogórski',
+            'native' => 'Crnogorski',
+            'country' => 'Czarnogóra',
+            'flag' => '🇲🇪',
+            'dir' => 'ltr',
+        ],
+        'mt' => [
+            'name' => 'Maltański',
+            'native' => 'Malti',
+            'country' => 'Malta',
+            'flag' => '🇲🇹',
+            'dir' => 'ltr',
+        ],
+        'lb' => [
+            'name' => 'Luksemburski',
+            'native' => 'Lëtzebuergesch',
+            'country' => 'Luksemburg',
+            'flag' => '🇱🇺',
+            'dir' => 'ltr',
+        ],
+        'eu' => [
+            'name' => 'Baskijski',
+            'native' => 'Euskara',
+            'country' => 'Kraj Basków (Hiszpania/Francja)',
+            'flag' => '🇪🇸',
+            'dir' => 'ltr',
+        ],
+        'ca' => [
+            'name' => 'Kataloński',
+            'native' => 'Català',
+            'country' => 'Katalonia / Andora',
+            'flag' => '🇦🇩',
+            'dir' => 'ltr',
+        ],
+        'gl' => [
+            'name' => 'Galicyjski',
+            'native' => 'Galego',
+            'country' => 'Galicja (Hiszpania)',
+            'flag' => '🇪🇸',
+            'dir' => 'ltr',
+        ],
+        'cy' => [
+            'name' => 'Walijski',
+            'native' => 'Cymraeg',
+            'country' => 'Walia',
+            'flag' => '🏴󠁧󠁢󠁷󠁬󠁳󠁿',
+            'dir' => 'ltr',
+        ],
+        'gd' => [
+            'name' => 'Gaelicki szkocki',
+            'native' => 'Gàidhlig',
+            'country' => 'Szkocja',
+            'flag' => '🏴󠁧󠁢󠁳󠁣󠁴󠁿',
+            'dir' => 'ltr',
+        ],
+        'fo' => [
+            'name' => 'Farerski',
+            'native' => 'Føroyskt',
+            'country' => 'Wyspy Owcze',
+            'flag' => '🇫🇴',
+            'dir' => 'ltr',
+        ],
+        'hy' => [
+            'name' => 'Ormiański',
+            'native' => 'Հայերեն',
+            'country' => 'Armenia',
+            'flag' => '🇦🇲',
+            'dir' => 'ltr',
+        ],
+        'ka' => [
+            'name' => 'Gruziński',
+            'native' => 'ქართული',
+            'country' => 'Gruzja',
+            'flag' => '🇬🇪',
+            'dir' => 'ltr',
+        ],
+        'be' => [
+            'name' => 'Białoruski',
+            'native' => 'Беларуская',
+            'country' => 'Białoruś',
+            'flag' => '🇧🇾',
+            'dir' => 'ltr',
+        ],
+        'tr' => [
+            'name' => 'Turecki',
+            'native' => 'Türkçe',
+            'country' => 'Turcja / Cypr',
+            'flag' => '🇹🇷',
+            'dir' => 'ltr',
+        ],
+    ],
+];
