@@ -7,6 +7,9 @@
 
         <title>{{ config('app.name', 'myTube') }}</title>
 
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+        <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
+
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=inter:300,400,500,600|figtree:500,600|ibm-plex-mono:400&display=swap" rel="stylesheet" />
 
@@ -34,6 +37,7 @@
 
             <x-terms-modal />
             <x-cookies-modal />
+            <x-license-modal />
             <x-cookies-banner />
         </div>
     </body>

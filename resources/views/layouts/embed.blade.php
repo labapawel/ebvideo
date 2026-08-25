@@ -9,6 +9,9 @@
 
         <title>{{ $title ?? config('app.name', 'myTube') }}</title>
 
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+        <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
+
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('head')
     </head>
