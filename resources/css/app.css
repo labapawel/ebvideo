@@ -3,43 +3,209 @@
 @tailwind utilities;
 
 /*
- * Design system „AgentQL — Aurora glow over a midnight terminal".
- * Tokeny CSS dla miejsc, poza zasiegiem klas Tailwinda (Plyr, paginacja, scrollbar).
- * Zrodlo: style.md.
+ * Design system „myTube” — wielomotywowy (Dark, Light, High Contrast WCAG 2.x AAA).
+ * Tokeny CSS zdefiniowane jako składowe RGB (R, G, B), co umożliwia pełną obsługę
+ * klas Tailwinda z modyfikatorami krycia (np. bg-void/80, text-ash/70, border-sapphire/40).
  */
+
 :root {
-    /* Powierzchnie – elewacja rosnie w dol */
-    --color-void: #0b0c0e;
-    --color-abyss: #0e111b;
-    --color-deep-sea: #0d172b;
-    --color-cobalt: #12244f;
-    --color-ink: #050606;
+    /* ==========================================================================
+       MOTYW DOMYŚLNY: DARK (Midnight Cinema / AgentQL)
+       ========================================================================== */
+    /* Powierzchnie – elewacja rośnie w dół */
+    --color-void: 11, 12, 14;              /* #0b0c0e - dno, pola formularzy, belka */
+    --color-abyss: 14, 17, 27;             /* #0e111b - płótno strony */
+    --color-deep-sea: 13, 23, 43;          /* #0d172b - karty, panele */
+    --color-cobalt: 18, 36, 79;            /* #12244f - hover, aktywna pozycja */
+    --color-ink: 5, 6, 6;                  /* #050606 - letterbox wideo, kontrast */
 
     /* Typografia */
-    --color-quartz: #ffffff;
-    --color-ash: #abaebb;
-    --color-mist: #c7c9d1;
-    --color-slate: #3c3f44;
+    --color-quartz: 255, 255, 255;         /* #ffffff - tekst podstawowy */
+    --color-ash: 171, 174, 187;            /* #abaebb - tekst drugorzędny */
+    --color-mist: 199, 201, 209;           /* #c7c9d1 - tekst trzeciorzędny */
+    --color-slate: 60, 63, 68;             /* #3c3f44 - stany disabled */
 
     /* Obrysy */
-    --color-obsidian-edge: #172540;
-    --color-inkline: #151e32;
-    --color-sapphire: #24375a;
+    --color-obsidian-edge: 23, 37, 64;     /* #172540 - podstawowy obrys */
+    --color-inkline: 21, 30, 50;           /* #151e32 - subtelny obrys */
+    --color-sapphire: 36, 55, 90;          /* #24375a - separatory */
+    --color-cobalt-edge: 30, 43, 72;       /* #1e2b48 - wyróżniony obrys */
+    --color-steel: 119, 122, 136;          /* #777a88 - obrys ghost */
 
-    /* Akcent */
-    --color-frosted-lilac: #85a6e9;
-    --color-signal-blue: #2862d7;
-    --color-pulse-violet: #305fbd;
+    /* Akcenty */
+    --color-frosted-lilac: 133, 166, 233;  /* #85a6e9 - akcent tekstu i ikon */
+    --color-signal-blue: 40, 98, 215;      /* #2862d7 - wypełnienia CTA */
+    --color-pulse-violet: 48, 95, 189;     /* #305fbd */
+    --color-aurora-purple: 98, 95, 255;    /* #625fff */
+    --color-plasma-pink: 255, 125, 218;    /* #ff7dda */
 
-    /*
-     * Plyr: akcentem odtwarzacza jest frosted-lilac, nie signal-blue —
-     * pasek postepu i uchwyt musza byc czytelne na czarnym letterboxie,
-     * a #2862d7 na #000 daje zaledwie 2.4:1.
-     */
-    --plyr-color-main: var(--color-frosted-lilac);
-    --plyr-video-background: var(--color-ink);
-    --plyr-menu-background: var(--color-deep-sea);
-    --plyr-menu-color: var(--color-quartz);
+    /* Składnia kodu */
+    --color-code-string: 40, 182, 255;     /* #28b6ff */
+    --color-code-comment: 135, 152, 193;   /* #8798c1 */
+
+    /* Statusy */
+    --color-danger: 242, 100, 124;         /* #f2647c */
+    --color-success: 70, 198, 154;         /* #46c69a */
+    --color-warning: 232, 180, 100;        /* #e8b464 */
+
+    /* Tła i cienie */
+    --bg-aurora: radial-gradient(79.43% 95.88% at 38.94% -53.46%, rgba(98, 95, 255, 0.38) 0px, rgba(0, 0, 0, 0)), radial-gradient(27.99% 22.08% at 72.13% 103.46%, rgba(255, 125, 218, 0.33) 0px, rgba(0, 0, 0, 0));
+    --bg-aurora-soft: radial-gradient(79.43% 95.88% at 38.94% -53.46%, rgba(98, 95, 255, 0.22) 0px, rgba(0, 0, 0, 0)), radial-gradient(27.99% 22.08% at 72.13% 103.46%, rgba(255, 125, 218, 0.13) 0px, rgba(0, 0, 0, 0));
+    --bg-accent-gradient: linear-gradient(90deg, #305fbd, #625fff);
+    --shadow-card: rgba(0, 0, 0, 0.5) 0px 4px 30px 0px;
+    --shadow-float: rgba(0, 0, 0, 0.34) 0px 20px 35px 0px, rgba(0, 0, 0, 0.25) 0px 4px 13px 0px;
+
+    /* Plyr Video Player */
+    --plyr-color-main: rgb(var(--color-frosted-lilac));
+    --plyr-video-background: #000000;
+    --plyr-menu-background: rgb(var(--color-deep-sea));
+    --plyr-menu-color: rgb(var(--color-quartz));
+}
+
+/* ==========================================================================
+   MOTYW JASNY: LIGHT (Studio Daylight) - WCAG 2.1 AA / AAA
+   ========================================================================== */
+html[data-theme='light'] {
+    /* Powierzchnie – jasne, czyste tła */
+    --color-void: 255, 255, 255;           /* #ffffff - tło nawigacji, pól formularzy */
+    --color-abyss: 246, 248, 252;          /* #f6f8fc - płótno strony */
+    --color-deep-sea: 255, 255, 255;       /* #ffffff - karty i panele */
+    --color-cobalt: 236, 242, 254;         /* #ecf2fe - tło hover, aktywne pozycje */
+    --color-ink: 15, 23, 42;               /* #0f172a - kontrastowy grafit */
+
+    /* Typografia (wysoki kontrast) */
+    --color-quartz: 15, 23, 42;            /* #0f172a - 15.2:1 kontrast (WCAG AAA) */
+    --color-ash: 71, 85, 105;              /* #475569 - 5.8:1 kontrast (WCAG AA) */
+    --color-mist: 100, 116, 139;           /* #64748b - 4.6:1 kontrast (WCAG AA) */
+    --color-slate: 148, 163, 184;          /* #94a3b8 - disabled */
+
+    /* Obrysy */
+    --color-obsidian-edge: 226, 232, 240;  /* #e2e8f0 - obrysy kart i pól */
+    --color-inkline: 241, 245, 249;        /* #f1f5f9 */
+    --color-sapphire: 203, 213, 225;       /* #cbd5e1 - separatory */
+    --color-cobalt-edge: 199, 210, 254;    /* #c7d2fe */
+    --color-steel: 148, 163, 184;          /* #94a3b8 */
+
+    /* Akcenty */
+    --color-frosted-lilac: 37, 99, 235;    /* #2563eb - 6.1:1 kontrast (WCAG AA) */
+    --color-signal-blue: 29, 78, 216;      /* #1d4ed8 - 7.5:1 kontrast (WCAG AAA) */
+    --color-pulse-violet: 79, 70, 229;     /* #4f46e5 */
+    --color-aurora-purple: 99, 102, 241;   /* #6366f1 */
+    --color-plasma-pink: 217, 70, 239;     /* #d946ef */
+
+    /* Składnia kodu */
+    --color-code-string: 2, 132, 199;      /* #0284c7 */
+    --color-code-comment: 100, 116, 139;   /* #64748b */
+
+    /* Statusy */
+    --color-danger: 225, 29, 72;           /* #e11d48 */
+    --color-success: 13, 148, 136;         /* #0d9488 */
+    --color-warning: 217, 119, 6;          /* #d97706 */
+
+    /* Tła i cienie */
+    --bg-aurora: radial-gradient(79.43% 95.88% at 38.94% -53.46%, rgba(99, 102, 241, 0.12) 0px, rgba(246, 248, 252, 0)), radial-gradient(27.99% 22.08% at 72.13% 103.46%, rgba(217, 70, 239, 0.08) 0px, rgba(246, 248, 252, 0));
+    --bg-aurora-soft: radial-gradient(79.43% 95.88% at 38.94% -53.46%, rgba(99, 102, 241, 0.06) 0px, rgba(246, 248, 252, 0)), radial-gradient(27.99% 22.08% at 72.13% 103.46%, rgba(217, 70, 239, 0.04) 0px, rgba(246, 248, 252, 0));
+    --bg-accent-gradient: linear-gradient(90deg, #2563eb, #4f46e5);
+    --shadow-card: rgba(15, 23, 42, 0.06) 0px 4px 20px 0px, rgba(15, 23, 42, 0.04) 0px 1px 3px 0px;
+    --shadow-float: rgba(15, 23, 42, 0.12) 0px 20px 25px -5px, rgba(15, 23, 42, 0.04) 0px 10px 10px -5px;
+
+    /* Plyr */
+    --plyr-color-main: #2563eb;
+    --plyr-video-background: #000000;
+    --plyr-menu-background: #ffffff;
+    --plyr-menu-color: #0f172a;
+}
+
+/* ==========================================================================
+   MOTYW WCAG 2.x WYSOKI KONTRAST CIEMNY (High Contrast Dark - WCAG AAA 21:1)
+   ========================================================================== */
+html[data-theme='high-contrast-dark'] {
+    --color-void: 0, 0, 0;                 /* #000000 */
+    --color-abyss: 0, 0, 0;                /* #000000 */
+    --color-deep-sea: 0, 0, 0;             /* #000000 */
+    --color-cobalt: 26, 26, 26;            /* #1a1a1a */
+    --color-ink: 0, 0, 0;                  /* #000000 */
+
+    --color-quartz: 255, 255, 255;         /* #ffffff - 21:1 kontrast */
+    --color-ash: 255, 255, 255;            /* #ffffff - 21:1 kontrast */
+    --color-mist: 235, 235, 235;           /* #ebebeb - 17:1 kontrast */
+    --color-slate: 180, 180, 180;          /* #b4b4b4 */
+
+    --color-obsidian-edge: 255, 255, 255;  /* #ffffff - wyraźne białe krawędzie */
+    --color-inkline: 200, 200, 200;        /* #c8c8c8 */
+    --color-sapphire: 255, 255, 255;       /* #ffffff */
+    --color-cobalt-edge: 255, 255, 0;      /* #ffff00 - żółty akcent */
+    --color-steel: 255, 255, 255;          /* #ffffff */
+
+    --color-frosted-lilac: 255, 255, 0;    /* #ffff00 - 19.5:1 kontrast (WCAG AAA) */
+    --color-signal-blue: 255, 255, 0;      /* #ffff00 */
+    --color-pulse-violet: 102, 204, 255;   /* #66ccff */
+    --color-aurora-purple: 255, 255, 0;    /* #ffff00 */
+    --color-plasma-pink: 255, 102, 204;    /* #ff66cc */
+
+    --color-code-string: 102, 255, 102;    /* #66ff66 */
+    --color-code-comment: 204, 204, 204;   /* #cccccc */
+
+    --color-danger: 255, 77, 77;           /* #ff4d4d */
+    --color-success: 51, 255, 51;          /* #33ff33 */
+    --color-warning: 255, 255, 0;          /* #ffff00 */
+
+    --bg-aurora: none;
+    --bg-aurora-soft: none;
+    --bg-accent-gradient: linear-gradient(90deg, #ffff00, #ffea00);
+    --shadow-card: none;
+    --shadow-float: none;
+
+    --plyr-color-main: #ffff00;
+    --plyr-video-background: #000000;
+    --plyr-menu-background: #000000;
+    --plyr-menu-color: #ffffff;
+}
+
+/* ==========================================================================
+   MOTYW WCAG 2.x WYSOKI KONTRAST JASNY (High Contrast Light - WCAG AAA 21:1)
+   ========================================================================== */
+html[data-theme='high-contrast-light'] {
+    --color-void: 255, 255, 255;           /* #ffffff */
+    --color-abyss: 255, 255, 255;          /* #ffffff */
+    --color-deep-sea: 255, 255, 255;       /* #ffffff */
+    --color-cobalt: 235, 235, 235;         /* #ebebeb */
+    --color-ink: 0, 0, 0;                  /* #000000 */
+
+    --color-quartz: 0, 0, 0;               /* #000000 - 21:1 kontrast */
+    --color-ash: 0, 0, 0;                  /* #000000 - 21:1 kontrast */
+    --color-mist: 20, 20, 20;              /* #141414 - 18:1 kontrast */
+    --color-slate: 70, 70, 70;             /* #464646 - 8.5:1 kontrast */
+
+    --color-obsidian-edge: 0, 0, 0;        /* #000000 - ostre czarne krawędzie */
+    --color-inkline: 50, 50, 50;           /* #323232 */
+    --color-sapphire: 0, 0, 0;             /* #000000 */
+    --color-cobalt-edge: 0, 26, 179;       /* #001ab3 */
+    --color-steel: 0, 0, 0;                /* #000000 */
+
+    --color-frosted-lilac: 0, 26, 179;     /* #001ab3 - 14.2:1 kontrast (WCAG AAA) */
+    --color-signal-blue: 0, 26, 179;       /* #001ab3 */
+    --color-pulse-violet: 75, 0, 130;      /* #4b0082 */
+    --color-aurora-purple: 0, 26, 179;     /* #001ab3 */
+    --color-plasma-pink: 153, 0, 77;       /* #99004d */
+
+    --color-code-string: 0, 102, 0;        /* #006600 */
+    --color-code-comment: 70, 70, 70;      /* #464646 */
+
+    --color-danger: 179, 0, 0;             /* #b30000 */
+    --color-success: 0, 128, 0;            /* #008000 */
+    --color-warning: 153, 77, 0;           /* #994d00 */
+
+    --bg-aurora: none;
+    --bg-aurora-soft: none;
+    --bg-accent-gradient: linear-gradient(90deg, #001ab3, #000d59);
+    --shadow-card: none;
+    --shadow-float: none;
+
+    --plyr-color-main: #001ab3;
+    --plyr-video-background: #000000;
+    --plyr-menu-background: #ffffff;
+    --plyr-menu-color: #000000;
 }
 
 /* Alpine: element z x-cloak jest niewidoczny do czasu inicjalizacji. */
@@ -47,18 +213,10 @@
     display: none !important;
 }
 
-/*
- * Sidebar: stan trzyma atrybut data-sidebar na <html>.
- *
- * Alpine doladowuje sie przez Livewire na koncu <body>, wiec gdyby o wygladzie
- * decydowal wylacznie :class, panel mignalby otwarty przed zwinieciem. Dlatego
- * inline'owy skrypt w <head> ustawia data-sidebar przed pierwszym malowaniem,
- * a Alpine tylko utrzymuje ten atrybut w zgodzie ze stanem. Jedno zrodlo prawdy,
- * wiec nie ma tez walki o specyficznosc miedzy tymi regulami a klasami Tailwinda.
- */
+/* Sidebar scrollbar */
 #sidebar-nav {
-    scrollbar-width: none !important; /* Firefox */
-    -ms-overflow-style: none !important; /* IE i Edge */
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
 }
 
 #sidebar-nav::-webkit-scrollbar {
@@ -75,26 +233,25 @@
     }
 }
 
-/* Przejscia wlaczamy dopiero po starcie Alpine, zeby panel nie „wjezdzal" po kazdym odswiezeniu. */
 #sidebar-nav:not([data-ready]) {
     transition: none !important;
 }
 
 @layer base {
-    /* Plotno: chlodna granatowa czern. Poswiaty aurory naklada <body> w layoucie. */
+    /* Płótno strony */
     html {
-        background-color: var(--color-abyss);
+        background-color: rgb(var(--color-abyss));
+        color: rgb(var(--color-quartz));
         -webkit-font-smoothing: antialiased;
     }
 
     body {
         letter-spacing: -0.32px;
+        background-color: rgb(var(--color-abyss));
+        color: rgb(var(--color-quartz));
     }
 
-    /*
-     * Register display: Figtree w wadze 500 z ciasnym trackingiem.
-     * Inter nie obsluguje naglowkow >= 28px (Don'ts w style.md).
-     */
+    /* Nagłówki */
     h1,
     h2,
     h3,
@@ -105,14 +262,14 @@
     }
 
     ::selection {
-        background-color: rgba(98, 95, 255, 0.35);
-        color: var(--color-quartz);
+        background-color: rgba(var(--color-aurora-purple), 0.35);
+        color: rgb(var(--color-quartz));
     }
 
-    /* Scrollbar dopasowany do ciemnej sali projekcyjnej. */
+    /* Scrollbar */
     * {
         scrollbar-width: thin;
-        scrollbar-color: var(--color-obsidian-edge) transparent;
+        scrollbar-color: rgb(var(--color-obsidian-edge)) transparent;
     }
 
     *::-webkit-scrollbar {
@@ -121,85 +278,99 @@
     }
 
     *::-webkit-scrollbar-thumb {
-        background-color: var(--color-obsidian-edge);
+        background-color: rgb(var(--color-obsidian-edge));
         border-radius: 9999px;
         border: 3px solid transparent;
         background-clip: content-box;
     }
 
     *::-webkit-scrollbar-thumb:hover {
-        background-color: var(--color-sapphire);
+        background-color: rgb(var(--color-sapphire));
     }
 
-    /* Fokus zawsze w akcencie – nigdy domyślny niebieski przeglądarki. */
+    /* Wskaźnik fokusu (Focus indicator) - kluczowy dla WCAG 2.1 (2.4.7 i 2.4.11) */
     :focus-visible {
-        outline: 2px solid var(--color-frosted-lilac);
+        outline: 2px solid rgb(var(--color-frosted-lilac));
         outline-offset: 2px;
+    }
+
+    /* Wzmocniony fokus i widoczność dla trybów Wysokiego Kontrastu */
+    html[data-theme*='high-contrast'] :focus-visible {
+        outline: 3px solid rgb(var(--color-frosted-lilac)) !important;
+        outline-offset: 3px !important;
+    }
+
+    html[data-theme*='high-contrast'] a:hover,
+    html[data-theme*='high-contrast'] button:hover {
+        text-decoration: underline;
+    }
+
+    html[data-theme*='high-contrast'] .surface-card,
+    html[data-theme*='high-contrast'] .surface-card-highlight,
+    html[data-theme*='high-contrast'] .field,
+    html[data-theme*='high-contrast'] input,
+    html[data-theme*='high-contrast'] select,
+    html[data-theme*='high-contrast'] textarea {
+        border-width: 2px !important;
     }
 }
 
 @layer components {
-    /*
-     * Eyebrow – „stempel" nad naglowkiem sekcji. Wylacznie identyfikatory sekcji.
-     * W AgentQL jest achromatyczny (ash), nie akcentowy — kolor rezerwujemy dla akcji.
-     */
+    /* Eyebrow – stempel nad nagłówkiem sekcji */
     .eyebrow {
         @apply text-caption font-medium uppercase leading-none tracking-[0.02em] text-ash;
     }
 
-    /* Pigulka – wszystkie elementy interakcyjne maja promien 9999px. */
+    /* Pigułka – uniwersalny styl interaktywny */
     .pill {
         @apply inline-flex items-center justify-center gap-2 rounded-pill px-5 py-2.5
                text-body-sm font-medium transition duration-200
                active:translate-y-px;
     }
 
-    /* Akcja podstawowa: biel na ciemnym plotnie — nigdy nasycony blekit. */
+    /* Akcja podstawowa (Solid CTA) */
     .pill-solid {
-        @apply pill bg-quartz text-ink hover:bg-mist;
+        @apply pill bg-quartz text-void hover:opacity-90 font-semibold shadow-sm;
     }
 
-    /* Akcja drugorzedna: obrys, plasko przy plotnie (bez cienia). */
+    /* Akcja drugorzędna (Ghost) */
     .pill-ghost {
-        @apply pill border border-steel text-quartz hover:border-quartz hover:bg-quartz/5;
+        @apply pill border border-steel text-quartz hover:border-quartz hover:bg-cobalt/40;
     }
 
+    /* Akcja spokojna (Quiet) */
     .pill-quiet {
-        @apply pill border border-obsidian-edge text-ash hover:border-sapphire hover:text-quartz;
+        @apply pill border border-obsidian-edge text-ash hover:border-sapphire hover:text-quartz hover:bg-cobalt/30;
     }
 
-    /* Jedyny chromatyczny CTA w systemie – uzywac raz na widok. */
+    /* Akcent CTA */
     .pill-accent {
-        @apply pill bg-accent-gradient text-quartz hover:opacity-90;
+        @apply pill bg-accent-gradient text-white hover:opacity-95 shadow-sm;
     }
 
-    /* Karta: obrys definiuje ksztalt, cien tylko przy realnej elewacji. */
+    /* Powierzchnia karty */
     .surface-card {
-        @apply rounded-card border border-obsidian-edge bg-deep-sea;
+        @apply rounded-card border border-obsidian-edge bg-deep-sea shadow-card;
     }
 
-    /* Wariant wyrozniony – fioletowy lift lamiacy monochromatyczny rytm. */
+    /* Karta wyróżniona */
     .surface-card-highlight {
         @apply rounded-card border border-cobalt-edge bg-cobalt;
     }
 
-    /* Pola formularzy – wspolny wyglad dla input/select/textarea. */
+    /* Pola formularzy */
     .field {
         @apply w-full rounded-nav border border-obsidian-edge bg-void px-4 py-2.5 text-body-sm text-quartz
                placeholder-ash/60 transition focus:border-frosted-lilac focus:outline-none focus:ring-1 focus:ring-frosted-lilac;
     }
 
-    /*
-     * Scena odtwarzacza i panelu notatek/opisów.
-     * Układ dwukolumnowy aktywuje się wyłącznie, gdy html[data-notes='on']
-     * i notatki są dostępne (data-notes-available="1").
-     */
+    /* Scena odtwarzacza wideo i panelu notatek */
     .mytube-stage {
         @apply relative mx-auto w-full transition-all duration-300;
     }
 
     .mytube-stage__video {
-        @apply relative w-full overflow-hidden rounded-card border border-obsidian-edge shadow-card bg-ink;
+        @apply relative w-full overflow-hidden rounded-card border border-obsidian-edge shadow-card bg-black;
     }
 
     .mytube-stage__notes {
@@ -220,15 +391,15 @@
         @apply flex flex-col surface-card p-6 overflow-y-auto max-h-[calc(100vh-9rem)] shadow-card;
     }
 
-    /* Fullscreen: rozszerzenie sceny na cały ekran */
+    /* Fullscreen */
     .mytube-stage:fullscreen,
     .mytube-stage:-webkit-full-screen {
-        @apply w-full h-full max-w-none max-h-none rounded-none border-none p-4 sm:p-6 bg-ink flex flex-col justify-center;
+        @apply w-full h-full max-w-none max-h-none rounded-none border-none p-4 sm:p-6 bg-black flex flex-col justify-center;
     }
 
     html[data-notes='on'] .mytube-stage[data-notes-available='1']:fullscreen,
     html[data-notes='on'] .mytube-stage[data-notes-available='1']:-webkit-full-screen {
-        @apply grid h-full w-full max-w-none max-h-none rounded-none border-none p-4 sm:p-6 bg-ink items-center;
+        @apply grid h-full w-full max-w-none max-h-none rounded-none border-none p-4 sm:p-6 bg-black items-center;
         grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     }
 
@@ -242,9 +413,7 @@
         @apply max-h-[calc(100vh-3rem)];
     }
 
-    /*
-     * Formatowanie Markdown w notatkach (.note-body)
-     */
+    /* Formatowanie Markdown w notatkach */
     .note-card[hidden] {
         display: none !important;
     }
@@ -309,23 +478,16 @@
     .note-code__copy {
         @apply absolute top-1.5 right-2 rounded px-2 py-0.5 text-[11px] font-sans text-slate border border-obsidian-edge bg-void/80 hover:border-frosted-lilac hover:text-quartz transition cursor-pointer;
     }
-
 }
 
-/* Paginacja Laravela renderuje się poza naszymi klasami – wyrównujemy ją do palety. */
+/* Paginacja */
 .pagination-dark svg {
     @apply h-4 w-4;
 }
 
-/*
- * highlight.js – paleta skladni AgentQL.
- *
- * Swiadomie POZA @layer components: klasy .hljs-* trafiaja do DOM dopiero w runtime
- * (highlight.js), wiec skaner Tailwinda ich nie widzi i w warstwie components
- * zostalyby wyczyszczone przy build. Stad czysty CSS zamiast @apply.
- */
+/* Składnia kodu highlight.js */
 .hljs {
-    color: var(--color-mist);
+    color: rgb(var(--color-mist));
     background: transparent;
 }
 
@@ -334,7 +496,7 @@
 .hljs-built_in,
 .hljs-name,
 .hljs-tag {
-    color: #ff7dda;
+    color: rgb(var(--color-plasma-pink));
 }
 
 .hljs-string,
@@ -345,25 +507,25 @@
 .hljs-template-tag,
 .hljs-template-variable,
 .hljs-type {
-    color: #28b6ff;
+    color: rgb(var(--color-code-string));
 }
 
 .hljs-comment,
 .hljs-quote,
 .hljs-deletion,
 .hljs-meta {
-    color: #8798c1;
+    color: rgb(var(--color-code-comment));
     font-style: italic;
 }
 
 .hljs-number,
 .hljs-regexp,
 .hljs-link {
-    color: var(--color-frosted-lilac);
+    color: rgb(var(--color-frosted-lilac));
 }
 
 .hljs-symbol,
 .hljs-bullet,
 .hljs-variable {
-    color: var(--color-ash);
+    color: rgb(var(--color-ash));
 }

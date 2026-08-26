@@ -14,9 +14,31 @@
         <link href="https://fonts.bunny.net/css?family=inter:300,400,500,600|figtree:500,600|ibm-plex-mono:400&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        <script>
+            (function () {
+                var theme = 'dark';
+                try {
+                    var storedTheme = localStorage.getItem('mytube.theme');
+                    if (storedTheme === 'light' || storedTheme === 'high-contrast-dark' || storedTheme === 'high-contrast-light') {
+                        theme = storedTheme;
+                    } else if (storedTheme === 'system') {
+                        theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+                    } else if (storedTheme === 'dark') {
+                        theme = 'dark';
+                    }
+                } catch (e) {}
+                document.documentElement.dataset.theme = theme;
+            })();
+        </script>
     </head>
     <body class="min-h-full bg-abyss bg-aurora bg-fixed font-sans text-quartz antialiased">
         <div class="flex min-h-screen flex-col">
+            <div class="absolute top-4 right-4 flex items-center gap-2 z-20">
+                <x-theme-switcher />
+                <x-language-switcher />
+            </div>
+
             <div class="flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
                 <div class="flex w-full flex-col items-center sm:max-w-md">
                     <a href="{{ route('home') }}" class="mb-8 flex items-center gap-2.5">

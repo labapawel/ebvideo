@@ -15,11 +15,24 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-        {{-- Alpine startuje dopiero na koncu <body>, wiec bez tego sidebar i panel opisow
+        {{-- Alpine startuje dopiero na koncu <body>, wiec bez tego motyw, sidebar i panel opisow
              zdazylyby mrugnac przed wlasciwym stanem. Ustawiamy stan na <html> jeszcze przed
              pierwszym malowaniem - skrypt musi byc inline i blokujacy. --}}
         <script>
             (function () {
+                var theme = 'dark';
+                try {
+                    var storedTheme = localStorage.getItem('mytube.theme');
+                    if (storedTheme === 'light' || storedTheme === 'high-contrast-dark' || storedTheme === 'high-contrast-light') {
+                        theme = storedTheme;
+                    } else if (storedTheme === 'system') {
+                        theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+                    } else if (storedTheme === 'dark') {
+                        theme = 'dark';
+                    }
+                } catch (e) {}
+                document.documentElement.dataset.theme = theme;
+
                 var open = true;
                 try { open = localStorage.getItem('mytube.sidebar') !== 'closed'; } catch (e) {}
                 document.documentElement.dataset.sidebar = open ? 'open' : 'closed';

@@ -30,6 +30,7 @@
         </div>
 
         <div class="flex shrink-0 items-center gap-2">
+            <x-theme-switcher />
             <x-language-switcher />
 
             @auth

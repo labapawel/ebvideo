@@ -2,15 +2,22 @@ import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 
 /**
- * Design system: „AgentQL — Aurora glow over a midnight terminal" (patrz style.md).
- *
- * Zasada naczelna: interfejs jest achromatyczny (biel + chlodne szarosci na
- * granatowo-czarnym plotnie). Kolor pelni tylko dwie role:
- *   1. warstwy powierzchni  — void → abyss → deep-sea → cobalt (elewacja bez cieni),
- *   2. akcent interakcyjny  — frosted-lilac dla linkow/ikon, signal-blue dla wypelnien.
- *
- * Poswiaty aurory (purpura + roz) sa wylacznie tlem powloki aplikacji i sekcji hero —
- * nigdy wewnatrz kart.
+ * Funkcja pomocnicza do obsługi przezroczystości (opacity) w Tailwind CSS
+ * z wykorzystaniem zmiennych CSS definiowanych w formacie `R, G, B`.
+ */
+const withOpacity = (variableName) => ({ opacityValue }) => {
+    if (opacityValue !== undefined) {
+        return `rgba(var(${variableName}), ${opacityValue})`;
+    }
+    return `rgb(var(${variableName}))`;
+};
+
+/**
+ * Design system z obsługą motywów:
+ * - Dark (Midnight cinema / AgentQL - domyślny)
+ * - Light (Studio Daylight)
+ * - High Contrast Dark (WCAG 2.x AAA)
+ * - High Contrast Light (WCAG 2.x AAA)
  *
  * @type {import('tailwindcss').Config}
  */
@@ -27,57 +34,53 @@ export default {
     theme: {
         extend: {
             colors: {
-                // ---- Powierzchnie (elewacja rosnie w dol listy) ----
-                void: '#0b0c0e',          // poziom 0 – dno stosu, pola formularzy, belka
-                abyss: '#0e111b',         // poziom 1 – plotno strony
-                'deep-sea': '#0d172b',    // poziom 2 – karty, panele
-                cobalt: '#12244f',        // poziom 3 – wyroznienie, hover, aktywna pozycja
-                ink: '#050606',           // tekst na bieli (primary CTA), letterbox wideo
+                // ---- Powierzchnie (elewacja rośnie w dół listy) ----
+                void: withOpacity('--color-void'),          // poziom 0 – dno stosu, pola formularzy, belka
+                abyss: withOpacity('--color-abyss'),         // poziom 1 – płótno strony
+                'deep-sea': withOpacity('--color-deep-sea'),    // poziom 2 – karty, panele
+                cobalt: withOpacity('--color-cobalt'),        // poziom 3 – wyróżnienie, hover, aktywna pozycja
+                ink: withOpacity('--color-ink'),           // letterbox wideo, kontrastowe elementy
 
                 // ---- Typografia ----
-                quartz: '#ffffff',        // tekst podstawowy
-                ash: '#abaebb',           // tekst drugorzedny  (najczestszy neutral po bieli)
-                mist: '#c7c9d1',          // tekst trzeciorzedny, opisy
-                slate: '#3c3f44',         // stany disabled, numery linii
+                quartz: withOpacity('--color-quartz'),        // tekst podstawowy (najwyższy kontrast)
+                ash: withOpacity('--color-ash'),           // tekst drugorzędny
+                mist: withOpacity('--color-mist'),          // tekst trzeciorzędny, opisy
+                slate: withOpacity('--color-slate'),         // stany disabled, wyciszone detale
 
                 // ---- Obrysy ----
-                'obsidian-edge': '#172540', // podstawowy obrys kart i przyciskow
-                inkline: '#151e32',         // subtelniejszy obrys zagniezdzony
-                sapphire: '#24375a',        // separatory sekcji
-                'cobalt-edge': '#1e2b48',   // obrys karty wyroznionej
-                steel: '#777a88',           // obrys przycisku ghost
+                'obsidian-edge': withOpacity('--color-obsidian-edge'), // podstawowy obrys kart i przycisków
+                inkline: withOpacity('--color-inkline'),         // subtelniejszy obrys zagnieżdżony
+                sapphire: withOpacity('--color-sapphire'),        // separatory sekcji
+                'cobalt-edge': withOpacity('--color-cobalt-edge'),   // obrys karty wyróżnionej
+                steel: withOpacity('--color-steel'),           // obrys przycisku ghost
 
-                // ---- Akcent ----
-                // frosted-lilac to jedyny akcent dopuszczony dla tekstu: na plotnie
-                // #0e111b daje 7.8:1, podczas gdy signal-blue tylko 3.4:1 (ponizej AA).
-                'frosted-lilac': '#85a6e9',
-                'signal-blue': '#2862d7',   // wypelnienia, obrysy, stopnie gradientu
-                'pulse-violet': '#305fbd',
-                'aurora-purple': '#625fff', // wylacznie poswiata tla
-                'plasma-pink': '#ff7dda',   // poswiata tla + slowa kluczowe w kodzie
+                // ---- Akcenty ----
+                'frosted-lilac': withOpacity('--color-frosted-lilac'), // czytelny akcent tekstu i ikon
+                'signal-blue': withOpacity('--color-signal-blue'),   // wypełnienia, aktywne wskaźniki
+                'pulse-violet': withOpacity('--color-pulse-violet'),
+                'aurora-purple': withOpacity('--color-aurora-purple'),
+                'plasma-pink': withOpacity('--color-plasma-pink'),
 
-                // ---- Skladnia kodu ----
-                'code-string': '#28b6ff',
-                'code-comment': '#8798c1',
+                // ---- Składnia kodu ----
+                'code-string': withOpacity('--color-code-string'),
+                'code-comment': withOpacity('--color-code-comment'),
 
-                // ---- Statusy (poza paleta bazowa, celowo przygaszone) ----
-                danger: '#f2647c',
-                success: '#46c69a',
-                warning: '#e8b464',
+                // ---- Statusy ----
+                danger: withOpacity('--color-danger'),
+                success: withOpacity('--color-success'),
+                warning: withOpacity('--color-warning'),
             },
 
             fontFamily: {
-                // Inter niesie caly UI. Waga 300–400 na ciemnym tle czyta sie
-                // jako precyzja, nie slabosc — stad niskie wagi w body.
+                // Inter niesie cały UI.
                 sans: ['Inter', ...defaultTheme.fontFamily.sans],
-                // Figtree wylacznie dla stopni pisma >= 28px (display register).
+                // Figtree dla stopni pisma >= 28px (display register).
                 display: ['Figtree', 'DM Sans', ...defaultTheme.fontFamily.sans],
-                // IBM Plex Mono tylko dla kodu — buduje tozsamosc narzedzia deweloperskiego.
+                // IBM Plex Mono dla kodu.
                 mono: ['"IBM Plex Mono"', ...defaultTheme.fontFamily.mono],
             },
 
             fontSize: {
-                // Skala typograficzna: litery zaciskaja sie wraz ze wzrostem stopnia pisma.
                 caption: ['12px', { lineHeight: '1.45' }],
                 'body-sm': ['14px', { lineHeight: '1.5', letterSpacing: '-0.2px' }],
                 body: ['16px', { lineHeight: '1.5', letterSpacing: '-0.32px' }],
@@ -90,7 +93,7 @@ export default {
 
             borderRadius: {
                 card: '12px',     // karty, panele, bloki kodu
-                feature: '16px',  // duze plachty sekcji
+                feature: '16px',  // duże sekcje
                 pill: '9999px',   // przyciski, tagi, badge
                 nav: '8px',       // pozycje nawigacji, pola formularzy
             },
@@ -105,27 +108,17 @@ export default {
             },
 
             boxShadow: {
-                // Glebia buduje sie ciezkim ciemnym cieniem, nigdy poswiata.
-                card: 'rgba(0, 0, 0, 0.5) 0px 4px 30px 0px',
-                float: 'rgba(0, 0, 0, 0.34) 0px 20px 35px 0px, rgba(0, 0, 0, 0.25) 0px 4px 13px 0px',
+                card: 'var(--shadow-card, rgba(0, 0, 0, 0.5) 0px 4px 30px 0px)',
+                float: 'var(--shadow-float, rgba(0, 0, 0, 0.34) 0px 20px 35px 0px, rgba(0, 0, 0, 0.25) 0px 4px 13px 0px)',
                 link: 'rgba(0, 0, 0, 0.2) 0px 3px 16px 0px',
                 'inner-glow': 'rgba(255, 255, 255, 0.35) 0px 2px 14px 0px',
                 hairline: 'rgba(0, 0, 0, 0.15) 0px 0px 0px 1px',
             },
 
             backgroundImage: {
-                // Para poswiat aurory: purpura splywa z gory, roz podchodzi z prawego dolu.
-                // `aurora` – pelna sila wg style.md, dla sekcji hero.
-                aurora:
-                    'radial-gradient(79.43% 95.88% at 38.94% -53.46%, rgba(98, 95, 255, 0.38) 0px, rgba(0, 0, 0, 0)), ' +
-                    'radial-gradient(27.99% 22.08% at 72.13% 103.46%, rgba(255, 125, 218, 0.33) 0px, rgba(0, 0, 0, 0))',
-                // `aurora-soft` – powloka aplikacji. Poswiata towarzyszy uzytkownikowi caly
-                // czas, wiec jest przygaszona, zeby tresc pozostala czytelna.
-                'aurora-soft':
-                    'radial-gradient(79.43% 95.88% at 38.94% -53.46%, rgba(98, 95, 255, 0.22) 0px, rgba(0, 0, 0, 0)), ' +
-                    'radial-gradient(27.99% 22.08% at 72.13% 103.46%, rgba(255, 125, 218, 0.13) 0px, rgba(0, 0, 0, 0))',
-                // Jedyny chromatyczny CTA w systemie.
-                'accent-gradient': 'linear-gradient(90deg, #305fbd, #625fff)',
+                aurora: 'var(--bg-aurora)',
+                'aurora-soft': 'var(--bg-aurora-soft)',
+                'accent-gradient': 'var(--bg-accent-gradient)',
             },
         },
     },
