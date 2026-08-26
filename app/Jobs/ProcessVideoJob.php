@@ -84,11 +84,25 @@ class ProcessVideoJob implements ShouldQueue
                 $thumbnailPath = $relativeThumbPath;
             }
 
-            // 3. Transkodowanie HLS oraz wygenerowanie zgodnego pliku MP4 (m.in. dla Discorda)
+            // 3. Transkodowanie HLS
             $masterPath = $ffmpegService->transcodeToHls($localSourcePath, $mediaDir, $probe);
 
-            $relativeMp4Path = $mediaDir.'/video.mp4';
-            $ffmpegService->generateDirectMp4($localSourcePath, $relativeMp4Path, $probe);
+            // 3b. Dodatkowy plik MP4 z faststart - zrodlo dla Discorda, OpenGraph
+            // i odtwarzaczy natywnych. Awaria tego kroku nie moze przekreslic
+            // poprawnie zbudowanego HLS, wiec tylko logujemy i idziemy dalej.
+            $relativeMp4Path = null;
+            $mp4Width = null;
+            $mp4Height = null;
+
+            try {
+                $candidatePath = $mediaDir.'/video.mp4';
+                $dimensions = $ffmpegService->generateDirectMp4($localSourcePath, $candidatePath, $probe);
+                $relativeMp4Path = $candidatePath;
+                $mp4Width = $dimensions['width'];
+                $mp4Height = $dimensions['height'];
+            } catch (Throwable $e) {
+                Log::warning("ProcessVideoJob: Nie udalo sie wygenerowac MP4 dla filmu #{$video->id}: ".$e->getMessage());
+            }
 
             // 4. Przetworzenie napisów (jeśli przekazano)
             foreach ($this->pendingSubtitles as $sub) {
@@ -130,6 +144,8 @@ class ProcessVideoJob implements ShouldQueue
             $video->update([
                 'hls_path' => $masterPath,
                 'mp4_path' => $relativeMp4Path,
+                'mp4_width' => $mp4Width,
+                'mp4_height' => $mp4Height,
                 'thumbnail_path' => $thumbnailPath,
                 'duration_seconds' => $durationSeconds,
                 'processing_status' => VideoProcessingStatus::COMPLETED,

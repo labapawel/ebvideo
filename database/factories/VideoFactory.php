@@ -25,12 +25,14 @@ class VideoFactory extends Factory
     public function definition(): array
     {
         $uuid = (string) Str::uuid();
+        $title = fake()->sentence(4);
 
         return [
             'uuid' => $uuid,
             'user_id' => User::factory(),
             'category_id' => Category::factory(),
-            'title' => fake()->sentence(4),
+            'title' => $title,
+            'slug' => Str::slug($title).'-'.substr($uuid, 0, 8),
             'description' => fake()->paragraph(),
             'source_path' => "videos/{$uuid}/source.mp4",
             'hls_path' => "videos/{$uuid}/master.m3u8",

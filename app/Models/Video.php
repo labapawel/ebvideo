@@ -24,10 +24,13 @@ class Video extends Model
         'user_id',
         'category_id',
         'title',
+        'slug',
         'description',
         'source_path',
         'hls_path',
         'mp4_path',
+        'mp4_width',
+        'mp4_height',
         'thumbnail_path',
         'duration_seconds',
         'visibility',
@@ -43,6 +46,8 @@ class Video extends Model
             'visibility' => VideoVisibility::class,
             'processing_status' => VideoProcessingStatus::class,
             'duration_seconds' => 'integer',
+            'mp4_width' => 'integer',
+            'mp4_height' => 'integer',
             'views_count' => 'integer',
             'is_blocked' => 'boolean',
         ];
@@ -63,7 +68,47 @@ class Video extends Model
             if (! isset($video->is_blocked)) {
                 $video->is_blocked = false;
             }
+            if (empty($video->slug)) {
+                $video->slug = static::uniqueSlug($video->title, $video->uuid);
+            }
         });
+
+        // Zmiana tytulu odswieza slug, ale stary adres nie powinien wygasac
+        // przypadkiem - dlatego przepisujemy go tylko gdy autor faktycznie
+        // zmienil tytul (a nie np. sam opis).
+        static::updating(function (Video $video) {
+            if ($video->isDirty('title') && ! $video->isDirty('slug')) {
+                $video->slug = static::uniqueSlug($video->title, $video->uuid, $video->id);
+            }
+        });
+    }
+
+    /**
+     * Buduje slug z tytulu i domyka go licznikiem, gdy nazwa jest juz zajeta.
+     * Tytul zlozony wylacznie ze znakow nieslugowalnych (np. same emoji lub
+     * cyrylica po transliteracji) spada na deterministyczny fallback z uuid.
+     */
+    public static function uniqueSlug(?string $title, ?string $uuid = null, ?int $ignoreId = null): string
+    {
+        $base = Str::slug((string) $title);
+
+        if ($base === '') {
+            $base = 'film-'.substr((string) ($uuid ?: Str::uuid()), 0, 8);
+        }
+
+        $base = Str::limit($base, 180, '');
+        $slug = $base;
+        $suffix = 2;
+
+        while (static::query()
+            ->where('slug', $slug)
+            ->when($ignoreId !== null, fn (Builder $q) => $q->whereKeyNot($ignoreId))
+            ->exists()
+        ) {
+            $slug = $base.'-'.$suffix++;
+        }
+
+        return $slug;
     }
 
     public function user(): BelongsTo
@@ -125,11 +170,28 @@ class Video extends Model
     }
 
     /**
-     * Klucz trasy – filmy adresujemy publicznym uuid, nigdy id z bazy.
+     * Klucz trasy - filmy adresujemy slugiem opartym o tytul. Nigdy id z bazy.
      */
     public function getRouteKeyName(): string
     {
-        return 'uuid';
+        return 'slug';
+    }
+
+    /**
+     * Rozstrzyganie modelu z adresu. Slug jest kanoniczny, ale stare linki
+     * (i wszystko, co zdazylo trafic do Discorda czy zakladek) uzywaly uuid -
+     * dlatego dopuszczamy tez jego dopasowanie.
+     */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        $field ??= $this->getRouteKeyName();
+
+        if ($field !== 'slug') {
+            return parent::resolveRouteBinding($value, $field);
+        }
+
+        return $this->where('slug', $value)->first()
+            ?? $this->where('uuid', $value)->first();
     }
 
     /**
@@ -145,7 +207,7 @@ class Video extends Model
      */
     public function streamUrl(): string
     {
-        return route('videos.stream.playlist', ['video' => $this->uuid]);
+        return route('videos.stream.playlist', ['video' => $this->getRouteKey()]);
     }
 
     /**
@@ -153,14 +215,54 @@ class Video extends Model
      */
     public function directMp4Url(): string
     {
-        return route('videos.stream.direct', ['video' => $this->uuid]);
+        return route('videos.stream.direct', ['video' => $this->getRouteKey()]);
+    }
+
+    /**
+     * Czy istnieje gotowy plik MP4 nadajacy sie do osadzenia u zewnetrznych
+     * konsumentow (Discord, OpenGraph). Zrodlo w MP4 liczy sie tak samo -
+     * kontroler potrafi je oddac, gdy transkodowanie jeszcze nie skonczylo.
+     */
+    public function hasDirectMp4(): bool
+    {
+        return $this->mp4_path !== null
+            || ($this->source_path !== null && str_ends_with(strtolower($this->source_path), '.mp4'));
+    }
+
+    /**
+     * Czy material moze byc odtwarzany bezposrednio przez zewnetrzne serwisy
+     * (bez logowania i bez ograniczen IP).
+     */
+    public function isExternallyEmbeddable(): bool
+    {
+        return ! $this->is_blocked
+            && $this->processing_status === VideoProcessingStatus::COMPLETED
+            && $this->visibility === VideoVisibility::PUBLIC;
+    }
+
+    /**
+     * Wymiary kafelka dla og:video / twitter:player. Bez zmierzonych wartosci
+     * schodzimy do 1280x720 - lepsze niz brak deklaracji.
+     *
+     * @return array{width: int, height: int}
+     */
+    public function embedDimensions(): array
+    {
+        $width = (int) $this->mp4_width;
+        $height = (int) $this->mp4_height;
+
+        if ($width > 0 && $height > 0) {
+            return ['width' => $width, 'height' => $height];
+        }
+
+        return ['width' => 1280, 'height' => 720];
     }
 
     public function thumbnailUrl(): ?string
     {
         return $this->thumbnail_path === null
             ? null
-            : route('videos.stream.thumbnail', ['video' => $this->uuid]);
+            : route('videos.stream.thumbnail', ['video' => $this->getRouteKey()]);
     }
 
     /**

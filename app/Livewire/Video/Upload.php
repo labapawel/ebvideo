@@ -37,10 +37,44 @@ class Upload extends Component
      */
     public array $subtitles = [];
 
+    /** Metadane wgranego pliku - trzymane osobno, bo po podmianie chcemy je odswiezyc. */
+    public ?string $videoFileName = null;
+
+    public ?int $videoFileSize = null;
+
     public function mount(): void
     {
         $firstCategory = Category::orderBy('order')->first();
         $this->category_id = $firstCategory?->id;
+    }
+
+    /**
+     * Po zakonczeniu uploadu zapamietujemy nazwe i rozmiar, zeby widok mogl
+     * pokazac potwierdzenie nawet wtedy, gdy tymczasowy plik zdazy wygasnac.
+     */
+    public function updatedVideoFile(): void
+    {
+        $maxVideoKb = config('media.max_upload_kb', 5242880);
+        $videoMimes = implode(',', config('media.video_mimes', ['mp4', 'mov', 'mkv', 'avi', 'webm', 'm4v', 'mpeg', 'mpg', 'wmv', 'flv']));
+
+        $this->validateOnly('videoFile', [
+            'videoFile' => ['required', 'file', "max:{$maxVideoKb}", "mimes:{$videoMimes}"],
+        ]);
+
+        $this->videoFileName = $this->videoFile?->getClientOriginalName();
+        $this->videoFileSize = $this->videoFile?->getSize();
+    }
+
+    /**
+     * Odpiecie wgranego pliku - autor moze podmienic material bez utraty
+     * wpisanego juz tytulu, opisu czy napisow.
+     */
+    public function removeVideoFile(): void
+    {
+        $this->videoFile = null;
+        $this->videoFileName = null;
+        $this->videoFileSize = null;
+        $this->resetValidation('videoFile');
     }
 
     public function addSubtitle(): void

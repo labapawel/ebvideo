@@ -75,4 +75,95 @@ class VideoUploadTest extends TestCase
 
         Queue::assertPushed(ProcessVideoJob::class);
     }
+
+    public function test_uploaded_file_metadata_is_exposed_after_upload(): void
+    {
+        Queue::fake();
+        Storage::fake('local');
+
+        Livewire::actingAs($this->user)
+            ->test(Upload::class)
+            ->set('videoFile', UploadedFile::fake()->create('wakacje.mp4', 2048, 'video/mp4'))
+            ->assertSet('videoFileName', 'wakacje.mp4')
+            ->assertSee('Film został wgrany na serwer')
+            ->assertSee('wakacje.mp4');
+    }
+
+    public function test_metadata_survives_video_upload(): void
+    {
+        Queue::fake();
+        Storage::fake('local');
+
+        // Regresja: wgranie pliku odswieza komponent - wpisany wczesniej tytul
+        // i opis nie moga wtedy zniknac.
+        Livewire::actingAs($this->user)
+            ->test(Upload::class)
+            ->set('title', 'Tytuł wpisany przed wysyłką')
+            ->set('description', 'Opis wpisany przed wysyłką')
+            ->set('videoFile', UploadedFile::fake()->create('film.mp4', 1024, 'video/mp4'))
+            ->assertSet('title', 'Tytuł wpisany przed wysyłką')
+            ->assertSet('description', 'Opis wpisany przed wysyłką');
+    }
+
+    public function test_user_can_replace_uploaded_video_keeping_metadata(): void
+    {
+        Queue::fake();
+        Storage::fake('local');
+
+        Livewire::actingAs($this->user)
+            ->test(Upload::class)
+            ->set('title', 'Mój film')
+            ->set('videoFile', UploadedFile::fake()->create('pierwszy.mp4', 1024, 'video/mp4'))
+            ->assertSet('videoFileName', 'pierwszy.mp4')
+            ->set('videoFile', UploadedFile::fake()->create('drugi.mp4', 1024, 'video/mp4'))
+            ->assertSet('videoFileName', 'drugi.mp4')
+            ->assertSet('title', 'Mój film');
+    }
+
+    public function test_user_can_detach_uploaded_video(): void
+    {
+        Queue::fake();
+        Storage::fake('local');
+
+        Livewire::actingAs($this->user)
+            ->test(Upload::class)
+            ->set('title', 'Zostaje po odpięciu')
+            ->set('videoFile', UploadedFile::fake()->create('do-usuniecia.mp4', 1024, 'video/mp4'))
+            ->call('removeVideoFile')
+            ->assertSet('videoFile', null)
+            ->assertSet('videoFileName', null)
+            ->assertSet('title', 'Zostaje po odpięciu')
+            ->assertSee('Wybierz plik z dysku');
+    }
+
+    public function test_invalid_video_file_is_rejected_on_upload(): void
+    {
+        Queue::fake();
+        Storage::fake('local');
+
+        Livewire::actingAs($this->user)
+            ->test(Upload::class)
+            ->set('videoFile', UploadedFile::fake()->create('notatka.txt', 16, 'text/plain'))
+            ->assertHasErrors('videoFile');
+    }
+
+    public function test_uploaded_video_receives_slug_from_title(): void
+    {
+        Queue::fake();
+        Storage::fake('local');
+
+        Livewire::actingAs($this->user)
+            ->test(Upload::class)
+            ->set('title', 'Relacja z wakacji')
+            ->set('category_id', $this->category->id)
+            ->set('visibility', 'public')
+            ->set('videoFile', UploadedFile::fake()->create('wakacje.mp4', 1024, 'video/mp4'))
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('videos', [
+            'title' => 'Relacja z wakacji',
+            'slug' => 'relacja-z-wakacji',
+        ]);
+    }
 }

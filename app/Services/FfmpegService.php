@@ -120,19 +120,28 @@ class FfmpegService
     }
 
     /**
-     * Generuje zoptymalizowany plik MP4 z flagą faststart (m.in. dla Discorda i odtwarzaczy natywnych).
+     * Generuje zoptymalizowany plik MP4 z flaga faststart (m.in. dla Discorda
+     * i odtwarzaczy natywnych).
      *
-     * Skaluje wideo do maksymalnie 720p w zależności od źródła, aby zachować lekki rozmiar i natychmiastowe buforowanie.
+     * Skaluje material do maksymalnie 720p, zeby kafelek w Discordzie buforowal
+     * sie natychmiast. Wysokosc domykamy do parzystej - libx264 z yuv420p nie
+     * przyjmuje nieparzystych wymiarow.
      *
-     * @param  string  $localPath  Lokalna ścieżka pliku źródłowego.
-     * @param  string  $relativePath  Względna ścieżka na dysku mediów (np. videos/{uuid}/video.mp4).
+     * @param  string  $localPath  Lokalna sciezka pliku zrodlowego.
+     * @param  string  $relativePath  Wzgledna sciezka na dysku mediow (np. videos/{uuid}/video.mp4).
      * @param  array{duration:float, width:int, height:int, has_audio:bool}  $probe
+     * @return array{width: int, height: int} Rzeczywiste wymiary wygenerowanego pliku.
      */
-    public function generateDirectMp4(string $localPath, string $relativePath, array $probe): void
+    public function generateDirectMp4(string $localPath, string $relativePath, array $probe): array
     {
         $tempFile = $this->tempPath('direct_', '.mp4');
         $preset = config('media.hls.preset', 'veryfast');
-        $targetHeight = $probe['height'] > 0 ? min($probe['height'], 720) : 720;
+        $crf = (string) config('media.hls.crf', 23);
+        $sourceHeight = (int) $probe['height'];
+        $sourceWidth = (int) $probe['width'];
+        $targetHeight = $sourceHeight > 0 ? min($sourceHeight, 720) : 720;
+        $targetHeight -= $targetHeight % 2;
+        $targetHeight = max(2, $targetHeight);
         $hasAudio = $probe['has_audio'];
 
         try {
@@ -141,20 +150,15 @@ class FfmpegService
                 '-y',
                 '-i', $localPath,
                 '-vf', 'scale=-2:'.$targetHeight,
-                '-preset', $preset,
-                '-crf', '23',
-                '-movflags', '+faststart',
                 '-c:v', 'libx264',
+                '-preset', $preset,
+                '-crf', $crf,
                 '-pix_fmt', 'yuv420p',
+                '-movflags', '+faststart',
             ];
 
             if ($hasAudio) {
-                $args[] = '-c:a';
-                $args[] = 'aac';
-                $args[] = '-b:a';
-                $args[] = '128k';
-                $args[] = '-ac';
-                $args[] = '2';
+                array_push($args, '-c:a', 'aac', '-b:a', '128k', '-ac', '2');
             } else {
                 $args[] = '-an';
             }
@@ -164,10 +168,44 @@ class FfmpegService
             $result = Process::timeout($this->transcodeTimeout)->run($args);
 
             if (! $result->successful() || ! file_exists($tempFile)) {
-                throw new \RuntimeException('Generowanie pliku MP4 nie powiodło się: '.$result->errorOutput());
+                throw new \RuntimeException('Generowanie pliku MP4 nie powiodlo sie: '.$result->errorOutput());
             }
 
-            $this->disk()->put($relativePath, file_get_contents($tempFile));
+            // Strumieniowy zapis - plik MP4 potrafi wazyc kilka GB, wiec nie
+            // wciagamy go w calosci do pamieci procesu kolejki.
+            $stream = fopen($tempFile, 'rb');
+
+            if ($stream === false) {
+                throw new \RuntimeException('Nie udalo sie otworzyc wygenerowanego pliku MP4.');
+            }
+
+            try {
+                $this->disk()->writeStream($relativePath, $stream);
+            } finally {
+                if (is_resource($stream)) {
+                    fclose($stream);
+                }
+            }
+
+            // Wymiary mierzymy na gotowym pliku zamiast je przewidywac -
+            // scale=-2 zaokragla szerokosc do najblizszej parzystej, wiec
+            // wyliczenie z proporcji potrafi rozminac sie o jeden piksel
+            // (np. zrodlo 608x1080 daje 406x720, a nie 404x720).
+            $outProbe = $this->probe($tempFile);
+
+            $width = (int) $outProbe['width'];
+            $height = (int) $outProbe['height'];
+
+            if ($width > 0 && $height > 0) {
+                return ['width' => $width, 'height' => $height];
+            }
+
+            // Gdyby ffprobe nie zwrocil wymiarow - proporcje zrodla jako zapas.
+            $fallbackWidth = $sourceWidth > 0 && $sourceHeight > 0
+                ? (int) round($targetHeight * $sourceWidth / $sourceHeight / 2) * 2
+                : (int) round($targetHeight * 16 / 9 / 2) * 2;
+
+            return ['width' => max(2, $fallbackWidth), 'height' => $targetHeight];
         } finally {
             $this->cleanup($tempFile);
         }

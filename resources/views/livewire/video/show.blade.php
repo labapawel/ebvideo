@@ -1,44 +1,67 @@
+@php
+    $ogDescription = \Illuminate\Support\Str::limit(
+        $video->description ?: __('Oglądaj wideo w serwisie :app', ['app' => config('app.name', 'myTube')]),
+        200
+    );
+    // Discord odtwarza materiał w kafelku tylko wtedy, gdy dostanie bezpośredni
+    // plik MP4 pod publicznym adresem. Dla filmów wewnętrznych i prywatnych
+    // celowo nie wystawiamy odtwarzacza – zostaje sama zajawka z miniaturą.
+    $canEmbedExternally = $video->isExternallyEmbeddable();
+    $hasDirectFile = $canEmbedExternally && $video->hasDirectMp4();
+    $dimensions = $video->embedDimensions();
+@endphp
+
 @push('head')
     {{-- Podstawowe metatagi Open Graph (Facebook, Discord, LinkedIn itp.) --}}
     <meta property="og:site_name" content="{{ config('app.name', 'myTube') }}">
     <meta property="og:type" content="video.other">
     <meta property="og:title" content="{{ $video->title }}">
-    <meta property="og:description" content="{{ \Illuminate\Support\Str::limit($video->description ?: __('Oglądaj wideo w serwisie :app', ['app' => config('app.name', 'myTube')]), 200) }}">
+    <meta property="og:description" content="{{ $ogDescription }}">
     <meta property="og:url" content="{{ route('videos.show', $video) }}">
     @if ($video->thumbnailUrl())
         <meta property="og:image" content="{{ $video->thumbnailUrl() }}">
         <meta property="og:image:alt" content="{{ $video->title }}">
     @endif
 
-    {{-- Rozszerzone metatagi odtwarzacza wideo dla Discorda i Twittera --}}
-    @if ($video->isPlayable() && $video->visibility === \App\Enums\VideoVisibility::PUBLIC)
+    <meta name="twitter:title" content="{{ $video->title }}">
+    <meta name="twitter:description" content="{{ $ogDescription }}">
+    @if ($video->thumbnailUrl())
+        <meta name="twitter:image" content="{{ $video->thumbnailUrl() }}">
+    @endif
+
+    @if ($hasDirectFile)
+        {{-- Ścieżka preferowana: surowy MP4. Discord odtwarza go inline. --}}
         <meta property="og:video" content="{{ $video->directMp4Url() }}">
         <meta property="og:video:url" content="{{ $video->directMp4Url() }}">
         <meta property="og:video:secure_url" content="{{ $video->directMp4Url() }}">
         <meta property="og:video:type" content="video/mp4">
-        <meta property="og:video:width" content="1280">
-        <meta property="og:video:height" content="720">
+        <meta property="og:video:width" content="{{ $dimensions['width'] }}">
+        <meta property="og:video:height" content="{{ $dimensions['height'] }}">
 
+        <meta name="twitter:card" content="player">
+        <meta name="twitter:player" content="{{ route('videos.embed', $video) }}">
+        <meta name="twitter:player:width" content="{{ $dimensions['width'] }}">
+        <meta name="twitter:player:height" content="{{ $dimensions['height'] }}">
         <meta name="twitter:player:stream" content="{{ $video->directMp4Url() }}">
         <meta name="twitter:player:stream:content_type" content="video/mp4">
-    @else
+    @elseif ($canEmbedExternally)
+        {{-- MP4 jeszcze nie powstał – zostaje odtwarzacz w iframe. --}}
+        <meta property="og:video" content="{{ route('videos.embed', $video) }}">
         <meta property="og:video:url" content="{{ route('videos.embed', $video) }}">
         <meta property="og:video:secure_url" content="{{ route('videos.embed', $video) }}">
         <meta property="og:video:type" content="text/html">
-        <meta property="og:video:width" content="1280">
-        <meta property="og:video:height" content="720">
+        <meta property="og:video:width" content="{{ $dimensions['width'] }}">
+        <meta property="og:video:height" content="{{ $dimensions['height'] }}">
+
+        <meta name="twitter:card" content="player">
+        <meta name="twitter:player" content="{{ route('videos.embed', $video) }}">
+        <meta name="twitter:player:width" content="{{ $dimensions['width'] }}">
+        <meta name="twitter:player:height" content="{{ $dimensions['height'] }}">
+    @else
+        {{-- Materiał niepubliczny lub nieprzetworzony: sama zajawka, bez odtwarzacza. --}}
+        <meta name="twitter:card" content="summary_large_image">
     @endif
 
-    {{-- Twitter Cards (Discord również z nich korzysta) --}}
-    <meta name="twitter:card" content="player">
-    <meta name="twitter:title" content="{{ $video->title }}">
-    <meta name="twitter:description" content="{{ \Illuminate\Support\Str::limit($video->description ?: __('Oglądaj wideo w serwisie :app', ['app' => config('app.name', 'myTube')]), 200) }}">
-    @if ($video->thumbnailUrl())
-        <meta name="twitter:image" content="{{ $video->thumbnailUrl() }}">
-    @endif
-    <meta name="twitter:player" content="{{ route('videos.embed', $video) }}">
-    <meta name="twitter:player:width" content="1280">
-    <meta name="twitter:player:height" content="720">
     <meta name="theme-color" content="#6199f6">
 @endpush
 
